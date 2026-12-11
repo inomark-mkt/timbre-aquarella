@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timbre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0d1513);--card:light-dark(#fff,#16211e);--ink:light-dark(#10201c,#e8efed);--mute:light-dark(#5b6d68,#9fb1ac);--brand:#0f5c4c;--acc:#ffc23d;--line:light-dark(#dfe6e3,#24332f);--ok:#18a058;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--brand);color:#fff;padding:28px 20px 34px}
+header .in,main{max-width:860px;margin:0 auto}
+header small{opacity:.8;font-weight:600}
+header .in{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:6px 0 0;font-weight:800}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+main{padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+input,button,select{font:inherit;font-size:16px}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+button.big{width:100%;min-height:64px;font-size:20px;background:var(--acc);color:#1b1400}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+header button.ghost{color:#fff;border-color:#ffffff66}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.grid.letters{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.grid button{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:60px;font-size:18px}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.crumb button{min-height:34px;font-size:14px;border-radius:99px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:44px;border-radius:99px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mute{color:var(--mute)}
+.err{color:var(--bad);font-weight:600}
+.hide{display:none!important}
+.status{text-align:center;padding:34px 20px}
+.bell{font-size:64px;line-height:1;display:inline-block}
+.ringing .bell{animation:sw 1s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.answer{font-size:30px;font-weight:800;margin:10px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+ol{padding-left:20px}ol li{margin-bottom:12px}
+code{background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.tower{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.floor{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;margin-top:8px}
+.floor .prev{font-size:13px;color:var(--mute);grid-column:1/-1;margin-top:-4px}
+.total{font-size:28px;font-weight:800;color:var(--brand)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.qr{border:1px dashed #c9d3cf;border-radius:12px;padding:12px;text-align:center;background:#fff;color:#10201c;break-inside:avoid}
+.qr svg{width:100%;height:auto;display:block}
+.qr b{display:block;font-size:16px}
+.qr button{margin-top:6px}
+.gate .qr{max-width:340px;margin:0 auto}
+.gate .qr b{font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.foot{font-size:13px;text-align:center;margin-top:30px}
+@media print{header,.noprint,.tabs{display:none!important}body{background:#fff}.card{border:0;padding:0}.qrs{grid-template-columns:repeat(4,1fr)}.qr button{display:none}}
+</style>
+</head>
+<body>
+<header><div class="in"><div><small id="hdrSub">Portería virtual</small><h1 id="hdrTitle">Timbre</h1></div><button class="ghost sm hide noprint" id="logout">Cerrar sesión</button></div></header>
+<main>
+<div id="loading" class="card status"><p class="mute">Cargando…</p></div>
+<div id="fatal" class="card hide"><p class="err" id="fatalMsg"></p></div>
+
+<!-- ===== VISITANTE ===== -->
+<section id="vVisit" class="hide">
+  <div id="stepPick" class="card">
+    <div class="crumb" id="crumb"></div>
+    <h2 id="pickTitle">¿A qué torre vas?</h2>
+    <div class="grid" id="pickGrid"></div>
+  </div>
+  <div id="stepWho" class="card hide">
+    <div class="crumb"><button id="back">← Cambiar departamento</button></div>
+    <h2 id="whoTitle"></h2>
+    <p class="mute" style="margin:0 0 6px">¿Quién sos?</p>
+    <div class="chips" id="motivos"></div>
+    <input type="text" id="nombre" placeholder="Tu nombre (opcional)" maxlength="40" autocomplete="name">
+    <div style="margin-top:14px"><button class="big" id="ring">🔔 Tocar timbre</button></div>
+    <p class="err" id="ringErr"></p>
+  </div>
+  <div id="stepWait" class="card status hide">
+    <div class="bell">🔔</div>
+    <div class="answer" id="ansTitle"></div>
+    <p class="mute" id="ansText"></p>
+    <div class="row" style="justify-content:center"><button class="ghost" id="again">Volver al inicio</button></div>
+  </div>
+</section>
+
+<!-- ===== VECINO ===== -->
+<section id="vNeighbor" class="hide">
+  <div class="card">
+    <h2>Activá tu timbre</h2>
+    <p class="mute">Cuando alguien toque tu timbre desde el QR del portón, te llega una notificación y podés responder <b>"Ya bajo"</b>, <b>"Un momento"</b> o <b>"No estoy"</b>. Lo pueden activar todas las personas de la unidad.</p>
+  </div>
+  <div class="card">
+    <h2>Opción A · Con la app ntfy (recomendado)</h2>
+    <ol>
+      <li>Instalá <b>ntfy</b> (gratis): <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">Android</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347">iPhone</a></li>
+      <li>Abrí la app, tocá <b>+</b> y pegá este canal:<br><code id="topic"></code>
+        <div class="row"><button class="ghost" id="copyTopic">Copiar canal</button><a class="btn ghost" id="deep">Abrir en la app</a></div></li>
+      <li>En Android, dejá que ntfy ignore la optimización de batería para que el aviso llegue al toque.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Opción B · Sin instalar nada</h2>
+    <ol>
+      <li>Abrí <a id="webLink" target="_blank" rel="noopener">tu canal en el navegador</a> y aceptá las notificaciones.</li>
+      <li>En iPhone: primero tocá Compartir → <b>Agregar a inicio</b> y abrilo desde ahí.</li>
+    </ol>
+    <p class="mute" style="font-size:14px">Funciona, pero en algunos celulares el navegador demora los avisos. La app es más confiable.</p>
+  </div>
+  <div class="card">
+    <h2>Probalo</h2>
+    <button id="test">🔔 Mandarme un timbre de prueba</button>
+    <p class="mute" id="testMsg"></p>
+    <p class="mute" style="font-size:14px">Este link es solo para tu unidad: no lo compartas fuera de tu casa.</p>
+  </div>
+</section>
+
+<!-- ===== ADMIN: acceso ===== -->
+<section id="vLogin" class="hide">
+  <div class="card" style="max-width:420px;margin:0 auto">
+    <h2 id="loginTitle">Ingresar</h2>
+    <p class="mute" id="loginHelp"></p>
+    <form id="loginForm">
+      <label for="lu">Usuario</label><input type="text" id="lu" autocomplete="username" required>
+      <label for="lp">Contraseña</label><input type="password" id="lp" autocomplete="current-password" required>
+      <div class="row"><button type="submit" id="loginBtn">Ingresar</button></div>
+      <p class="err" id="loginErr"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== ADMIN: panel ===== -->
+<section id="vAdmin" class="hide">
+  <div class="tabs noprint" role="tablist">
+    <button role="tab" data-tab="tConf" aria-selected="true">Configuración</button>
+    <button role="tab" data-tab="tQr" aria-selected="false">QR y unidades</button>
+    <button role="tab" data-tab="tLog" aria-selected="false">Registro</button>
+    <button role="tab" data-tab="tPass" aria-selected="false">Mi cuenta</button>
+  </div>
+
+  <div id="tConf">
+    <div class="card">
+      <h2>Datos del complejo</h2>
+      <label for="cNombre">Nombre del complejo</label><input type="text" id="cNombre" maxlength="60">
+      <label for="cMot">Opciones de "¿Quién sos?" (separadas por coma)</label><input type="text" id="cMot">
+    </div>
+    <div class="card">
+      <h2>Estructura</h2>
+      <p class="mute">Armá la base rápido y después ajustá cada piso a mano.</p>
+      <div class="cols">
+        <div><label for="gT">Cantidad de torres</label><input type="number" id="gT" min="1" max="30" value="3"></div>
+        <div><label for="gP">Pisos (separados por coma)</label><input type="text" id="gP" value="PB, Piso 1, Piso 2"></div>
+        <div><label for="gL">Deptos por piso</label><input type="number" id="gL" min="1" max="26" value="6"></div>
+      </div>
+      <div class="row"><button class="ghost" id="gen">Generar estructura</button><span class="mute" style="font-size:14px">Reemplaza la estructura de abajo (no se guarda hasta tocar Guardar).</span></div>
+      <div id="towers"></div>
+      <div class="row"><button class="ghost" id="addTower">+ Agregar torre</button></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin:0">
+        <div><div class="total" id="total">0</div><span class="mute">unidades en total</span></div>
+        <button id="save">Guardar configuración</button>
+      </div>
+      <p class="mute" id="saveMsg" style="font-size:14px"></p>
+    </div>
+  </div>
+
+  <div id="tQr" class="hide">
+    <div class="card gate">
+      <h2>QR del portón</h2>
+      <p class="mute noprint">Imprimilo y pegalo afuera, junto al portón peatonal.</p>
+      <div class="qr" id="gateQr"></div>
+    </div>
+    <div class="card">
+      <h2>QR de alta por unidad</h2>
+      <p class="mute noprint">Se entrega uno a cada unidad. Si cambia el inquilino o el dueño, tocá <b>Nuevo canal</b>: el QR viejo deja de funcionar y hay que entregar el nuevo.</p>
+      <div class="row noprint" style="margin-bottom:14px"><button id="print">Imprimir todo</button></div>
+      <div id="unitQrs"></div>
+    </div>
+  </div>
+
+  <div id="tLog" class="hide">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Últimos timbres</h2><button class="ghost sm" id="refreshLog">Actualizar</button></div>
+      <div id="log" class="mute">—</div>
+    </div>
+  </div>
+
+  <div id="tPass" class="hide">
+    <div class="card" style="max-width:420px">
+      <h2>Cambiar contraseña</h2>
+      <form id="passForm">
+        <label for="po">Contraseña actual</label><input type="password" id="po" autocomplete="current-password" required>
+        <label for="pn">Nueva contraseña (8+ caracteres)</label><input type="password" id="pn" autocomplete="new-password" minlength="8" required>
+        <div class="row"><button type="submit">Cambiar</button></div>
+        <p id="passMsg"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<p class="foot mute">Timbre QR · notificaciones vía ntfy</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ===== Pegá acá la URL /exec de tu implementación de Apps Script ===== */
+const API_URL = "https://script.google.com/macros/s/AKfycbyKUvmXl3chdMw7Rym4p40gl_IlG_L_n7Z13jqrxXO7LGli1eALJam6QPNVbc2lALJX/exec";
+/* ==================================================================== */
+
+const $ = id => document.getElementById(id);
+const base = location.href.split('#')[0];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ss = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+const show = (...ids) => ids.forEach(i => $(i).classList.remove('hide'));
+const hide = (...ids) => ids.forEach(i => $(i).classList.add('hide'));
+
+async function api(a, data) {
+  const r = data
+    ? await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({a}, data))})
+    : await fetch(API_URL + '?a=' + a);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+function fatal(msg) { hide('loading'); $('fatalMsg').textContent = msg; show('fatal'); }
+function qrSvg(text, cell) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag(cell || 4, 2); }
+function letras(n) { return n < 1 ? '—' : n === 1 ? 'A' : 'A–' + String.fromCharCode(64 + n); }
+
+/* ---------- Visitante ---------- */
+async function visitor() {
+  let cfg;
+  try { cfg = await api('config'); } catch (e) { return fatal('No se pudo cargar el timbre. Probá de nuevo en un momento.'); }
+  hide('loading'); show('vVisit');
+  document.title = 'Timbre · ' + cfg.nombre;
+  $('hdrSub').textContent = cfg.nombre + ' · Portería virtual';
+  $('hdrTitle').textContent = 'Tocá el timbre';
+  let sel = {t: null, p: null}, unit = null, motivo = cfg.motivos[0], es = null, timer = null;
+  if (cfg.torres.length === 1) sel.t = 0;
+
+  function drawPick() {
+    const T = cfg.torres;
+    let crumb = '';
+    if (sel.t !== null && T.length > 1) crumb += `<button data-c="t">${esc(T[sel.t].nombre)} ✕</button>`;
+    if (sel.p !== null) crumb += `<button data-c="p">${esc(T[sel.t].pisos[sel.p].nombre)} ✕</button>`;
+    $('crumb').innerHTML = crumb;
+    $('pickGrid').classList.toggle('letters', sel.p !== null);
+    if (sel.t === null) {
+      $('pickTitle').textContent = '¿A qué torre vas?';
+      $('pickGrid').innerHTML = T.map((t, i) => `<button data-t="${i}">${esc(t.nombre)}</button>`).join('');
+    } else if (sel.p === null) {
+      $('pickTitle').textContent = '¿Qué piso?';
+      $('pickGrid').innerHTML = T[sel.t].pisos.map((p, i) => `<button data-p="${i}">${esc(p.nombre)}</button>`).join('');
+    } else {
+      $('pickTitle').textContent = '¿Qué departamento?';
+      $('pickGrid').innerHTML = T[sel.t].pisos[sel.p].unidades.map((u, i) => `<button data-u="${i}">${esc(u.letra)}</button>`).join('');
+    }
+  }
+  drawPick();
+  $('crumb').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c === 't') sel = {t: null, p: null}; else sel.p = null; drawPick(); };
+  $('pickGrid').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) sel.t = +b.dataset.t;
+    else if (b.dataset.p) sel.p = +b.dataset.p;
+    else {
+      unit = cfg.torres[sel.t].pisos[sel.p].unidades[+b.dataset.u];
+      $('whoTitle').textContent = unit.label;
+      $('ringErr').textContent = '';
+      hide('stepPick'); show('stepWho'); window.scrollTo(0, 0); return;
+    }
+    drawPick();
+  };
+  $('motivos').innerHTML = cfg.motivos.map((m, i) => `<button data-m="${esc(m)}" aria-pressed="${i === 0}">${esc(m)}</button>`).join('');
+  $('motivos').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    motivo = b.dataset.m;
+    [...$('motivos').children].forEach(c => c.setAttribute('aria-pressed', c === b));
+  };
+  $('back').onclick = () => { hide('stepWho'); show('stepPick'); };
+  $('again').onclick = () => { if (es) es.close(); clearTimeout(timer); hide('stepWait'); sel = {t: cfg.torres.length === 1 ? 0 : null, p: null}; drawPick(); show('stepPick'); };
+
+  const ans = (title, text, cls, ringing) => {
+    $('stepWait').classList.toggle('ringing', !!ringing);
+    $('ansTitle').className = 'answer ' + (cls || ''); $('ansTitle').textContent = title; $('ansText').textContent = text;
+  };
+  $('ring').onclick = async () => {
+    $('ring').disabled = true; $('ringErr').textContent = '';
+    try {
+      const r = await api('ring', {unit: unit.id, motivo, nombre: $('nombre').value.trim()});
+      hide('stepWho'); show('stepWait');
+      ans('Avisando…', `Le llegó la notificación a ${r.label}. Esperá la respuesta en esta pantalla.`, '', true);
+      es = new EventSource(`${cfg.ntfy || 'https://ntfy.sh'}/${r.reply}/sse?since=all`);
+      es.onmessage = ev => {
+        let d; try { d = JSON.parse(ev.data) } catch (x) { return }
+        if (d.event !== 'message') return;
+        clearTimeout(timer); es.close();
+        if (d.message === 'bajo') ans('¡Ya bajan! 🙌', 'Esperá en el portón.', 'ok');
+        else if (d.message === 'espera') ans('Un momento ⏳', 'Te vieron, enseguida te atienden.', 'ok');
+        else ans('No están en casa', 'La unidad avisó que no está. Probá contactarlos por otro medio.', 'bad');
+      };
+      timer = setTimeout(() => { es.close(); ans('Sin respuesta', 'No contestaron todavía. Podés volver a tocar en un rato.', 'bad'); }, 180000);
+    } catch (e) {
+      $('ringErr').textContent = e.message && !/fetch/i.test(e.message) ? e.message : 'No se pudo tocar el timbre. Revisá tu conexión.';
+    } finally { $('ring').disabled = false; }
+  };
+}
+
+/* ---------- Vecino ---------- */
+function neighbor(params) {
+  hide('loading'); show('vNeighbor');
+  const t = params.get('t') || '', n = params.get('n') || '', srv = params.get('s') || 'https://ntfy.sh';
+  if (!/^tb-[a-f0-9]{24}$/.test(t)) return fatal('Este link de alta no es válido. Pedile uno nuevo a la administración.');
+  $('hdrSub').textContent = 'Alta de vecino';
+  $('hdrTitle').textContent = n || 'Tu unidad';
+  $('topic').textContent = t;
+  $('deep').href = `ntfy://${srv.replace(/^https?:\/\//, '')}/${t}`;
+  $('webLink').href = `${srv}/${t}`;
+  $('copyTopic').onclick = async () => { try { await navigator.clipboard.writeText(t); $('copyTopic').textContent = '¡Copiado!'; } catch (e) { $('copyTopic').textContent = 'Copialo a mano'; } };
+  $('test').onclick = async () => {
+    $('test').disabled = true;
+    try {
+      const r = await fetch(srv + '/', {method: 'POST', body: JSON.stringify({topic: t, title: '🔔 Prueba · ' + n, message: 'Si ves esto, tu timbre funciona.', tags: ['bell'], priority: 5})});
+      if (!r.ok) throw 0;
+      $('testMsg').textContent = 'Enviado. Te tendría que llegar en segundos.';
+    } catch (e) { $('testMsg').textContent = 'No se pudo enviar. Probá de nuevo.'; }
+    setTimeout(() => $('test').disabled = false, 5000);
+  };
+}
+
+/* ---------- Admin ---------- */
+let token = ss.get('tb-token'), data = null, draft = null;
+
+async function adminEntry() {
+  $('hdrSub').textContent = 'Administración';
+  $('hdrTitle').textContent = 'Timbre QR';
+  if (token) { try { return loadAdmin(await api('admin', {token})); } catch (e) { token = null; ss.set('tb-token', null); } }
+  let st;
+  try { st = await api('status'); } catch (e) { return fatal('No se pudo conectar con el servidor.'); }
+  hide('loading'); show('vLogin');
+  const setup = !st.hasAdmin;
+  $('loginTitle').textContent = setup ? 'Crear usuario maestro' : 'Ingresar';
+  $('loginHelp').textContent = setup ? 'Es la primera vez: elegí usuario y contraseña (8+ caracteres) para administrar el complejo.' : '';
+  $('loginBtn').textContent = setup ? 'Crear y entrar' : 'Ingresar';
+  $('lp').autocomplete = setup ? 'new-password' : 'current-password';
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault(); $('loginErr').textContent = ''; $('loginBtn').disabled = true;
+    try {
+      const r = await api(setup ? 'setup' : 'login', {user: $('lu').value, pass: $('lp').value});
+      token = r.token; ss.set('tb-token', token);
+      hide('vLogin'); show('loading');
+      loadAdmin(await api('admin', {token}));
+    } catch (err) { $('loginErr').textContent = err.message; }
+    finally { $('loginBtn').disabled = false; }
+  };
+}
+
+async function call(a, extra) {
+  try { return await api(a, Object.assign({token}, extra || {})); }
+  catch (e) { if (e.message === 'SESION') { ss.set('tb-token', null); location.reload(); } throw e; }
+}
+
+function loadAdmin(d) {
+  data = d; draft = JSON.parse(JSON.stringify(d.config));
+  hide('loading', 'vLogin'); show('vAdmin', 'logout');
+  $('hdrTitle').textContent = d.config.nombre;
+  $('cNombre').value = draft.nombre;
+  $('cMot').value = draft.motivos.join(', ');
+  drawTowers(); drawQrs();
+}
+
+function drawTowers() {
+  $('towers').innerHTML = draft.torres.map((t, ti) => `
+    <div class="tower">
+      <div class="row" style="margin:0"><input type="text" data-k="tn" data-t="${ti}" value="${esc(t.nombre)}" aria-label="Nombre de la torre" style="flex:1">
+        <button class="ghost sm danger" data-x="t" data-t="${ti}">Quitar torre</button></div>
+      ${t.pisos.map((p, pi) => `
+        <div class="floor">
+          <input type="text" data-k="pn" data-t="${ti}" data-p="${pi}" value="${esc(p.nombre)}" aria-label="Nombre del piso">
+          <input type="number" data-k="pl" data-t="${ti}" data-p="${pi}" value="${p.letras}" min="1" max="26" aria-label="Departamentos en el piso">
+          <button class="ghost sm danger" data-x="p" data-t="${ti}" data-p="${pi}" aria-label="Quitar piso">✕</button>
+          <div class="prev" id="pv${ti}-${pi}">Deptos ${letras(p.letras)}</div>
+        </div>`).join('')}
+      <div class="row"><button class="ghost sm" data-add="p" data-t="${ti}">+ Agregar piso</button></div>
+    </div>`).join('');
+  total();
+}
+function total() { $('total').textContent = draft.torres.reduce((a, t) => a + t.pisos.reduce((b, p) => b + (+p.letras || 0), 0), 0); }
+
+$('towers').addEventListener('input', e => {
+  const el = e.target, t = draft.torres[+el.dataset.t];
+  if (!t) return;
+  if (el.dataset.k === 'tn') t.nombre = el.value;
+  if (el.dataset.k === 'pn') t.pisos[+el.dataset.p].nombre = el.value;
+  if (el.dataset.k === 'pl') {
+    const p = t.pisos[+el.dataset.p]; p.letras = Math.max(0, Math.min(26, Math.floor(+el.value || 0)));
+    $('pv' + el.dataset.t + '-' + el.dataset.p).textContent = 'Deptos ' + letras(p.letras);
+    total();
+  }
+});
+$('towers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ti = +b.dataset.t;
+  if (b.dataset.x === 't') draft.torres.splice(ti, 1);
+  else if (b.dataset.x === 'p') draft.torres[ti].pisos.splice(+b.dataset.p, 1);
+  else if (b.dataset.add === 'p') { const ps = draft.torres[ti].pisos; ps.push({nombre: 'Piso ' + ps.length, letras: ps.length ? ps[ps.length - 1].letras : 4}); }
+  drawTowers();
+});
+$('addTower').onclick = () => {
+  const last = draft.torres[draft.torres.length - 1];
+  draft.torres.push({nombre: 'Torre ' + (draft.torres.length + 1), pisos: last ? JSON.parse(JSON.stringify(last.pisos)) : [{nombre: 'PB', letras: 4}]});
+  drawTowers();
+};
+$('gen').onclick = () => {
+  const nT = Math.max(1, Math.min(30, +$('gT').value || 1)), nL = Math.max(1, Math.min(26, +$('gL').value || 1));
+  const pisos = $('gP').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!pisos.length) return;
+  draft.torres = Array.from({length: nT}, (_, i) => ({nombre: 'Torre ' + (i + 1), pisos: pisos.map(p => ({nombre: p, letras: nL}))}));
+  drawTowers();
+};
+$('save').onclick = async () => {
+  draft.nombre = $('cNombre').value;
+  draft.motivos = $('cMot').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (draft.torres.some(t => !t.pisos.length)) { $('saveMsg').textContent = 'Cada torre necesita al menos un piso.'; return; }
+  $('save').disabled = true; $('saveMsg').textContent = 'Guardando…';
+  try { loadAdmin(await call('save', {config: draft})); $('saveMsg').textContent = '✓ Guardado. Los QR ya están actualizados.'; }
+  catch (e) { $('saveMsg').textContent = e.message; }
+  finally { $('save').disabled = false; }
+};
+
+function drawQrs() {
+  $('gateQr').innerHTML = qrSvg(base, 8) + `<b>${esc(data.config.nombre)}</b><span>Escaneá para tocar el timbre 🔔</span>`;
+  $('unitQrs').innerHTML = data.config.torres.map((t, ti) => `
+    <h3>${esc(t.nombre)}</h3>
+    <div class="qrs">${data.units.filter(u => u.torre === ti).map(u => {
+      const link = base + '#vecino?' + new URLSearchParams({t: u.topic, n: u.label, s: data.ntfy});
+      return `<div class="qr">${qrSvg(link, 3)}<b>${esc(u.label)}</b><span style="font-size:13px">Escaneá para activar tu timbre</span>
+        <div class="row noprint" style="justify-content:center"><button class="ghost sm" data-copy="${esc(link)}">Copiar link</button><button class="ghost sm danger" data-reset="${esc(u.id)}">Nuevo canal</button></div></div>`;
+    }).join('')}</div>`).join('');
+}
+$('unitQrs').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '¡Copiado!'; } catch (x) { b.textContent = 'No se pudo'; } }
+  if (b.dataset.reset) {
+    if (b.textContent !== '¿Seguro?') { b.textContent = '¿Seguro?'; return; }
+    b.disabled = true;
+    try { loadAdmin(await call('reset', {id: b.dataset.reset})); } catch (x) { b.textContent = x.message; }
+  }
+});
+$('print').onclick = () => window.print();
+
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.tabs button').forEach(x => { x.setAttribute('aria-selected', x === b); hide(x.dataset.tab); });
+  show(b.dataset.tab);
+  if (b.dataset.tab === 'tLog') loadLog();
+};
+async function loadLog() {
+  $('log').textContent = 'Cargando…';
+  try {
+    const r = await call('log');
+    $('log').innerHTML = r.log.length
+      ? `<table><thead><tr><th>Fecha</th><th>Unidad</th><th>Motivo</th><th>Nombre</th></tr></thead><tbody>${r.log.map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+      : 'Todavía no tocaron ningún timbre.';
+  } catch (e) { $('log').textContent = e.message; }
+}
+$('refreshLog').onclick = loadLog;
+$('passForm').onsubmit = async e => {
+  e.preventDefault();
+  try { await call('pass', {old: $('po').value, pass: $('pn').value}); $('passMsg').className = 'ok'; $('passMsg').textContent = 'Contraseña actualizada.'; e.target.reset(); }
+  catch (x) { $('passMsg').className = 'err'; $('passMsg').textContent = x.message; }
+};
+$('logout').onclick = () => { ss.set('tb-token', null); location.hash = ''; location.reload(); };
+
+/* ---------- Router ---------- */
+const h = location.hash.slice(1);
+if (API_URL.startsWith('PEGAR')) fatal('Falta configurar API_URL en index.html con la URL de Apps Script.');
+else if (h === 'admin') adminEntry();
+else if (h.startsWith('vecino')) neighbor(new URLSearchParams(h.split('?')[1] || ''));
+else visitor();
+window.addEventListener('hashchange', () => location.reload());
+}
+</script>
+</body>
+</html>
