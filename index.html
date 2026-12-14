@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timbre</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f5c4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Timbre">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--brand);color:#fff;padding:28px 20px 34px}
+header{background:var(--brand);color:#fff;padding:28px 20px 34px;padding-top:max(28px,env(safe-area-inset-top))}
 header .in,main{max-width:860px;margin:0 auto}
 header small{opacity:.8;font-weight:600}
 header .in{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
@@ -20,7 +26,7 @@ h2{font-size:22px;margin:0 0 10px}
 h3{font-size:17px;margin:18px 0 8px}
 main{padding:20px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
-input,button,select{font:inherit;font-size:16px}
+input,button{font:inherit;font-size:16px}
 input[type=text],input[type=password],input[type=number]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
@@ -41,6 +47,7 @@ header button.ghost{color:#fff;border-color:#ffffff66}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mute{color:var(--mute)}
 .err{color:var(--bad);font-weight:600}
+.okc{color:var(--ok);font-weight:700}
 .hide{display:none!important}
 .status{text-align:center;padding:34px 20px}
 .bell{font-size:64px;line-height:1;display:inline-block}
@@ -48,9 +55,10 @@ header button.ghost{color:#fff;border-color:#ffffff66}
 @keyframes sw{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 .answer{font-size:30px;font-weight:800;margin:10px 0}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-ol{padding-left:20px}ol li{margin-bottom:12px}
-code{background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+ol{padding-left:20px}ol li{margin-bottom:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.stack3{display:grid;gap:10px}
+.stack3 button{min-height:64px;font-size:20px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .tower{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .floor{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;margin-top:8px}
@@ -59,17 +67,19 @@ code{background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-ra
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.check li{list-style:none;margin:4px 0}.check{padding:0;margin:0}
 .qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .qr{border:1px dashed #c9d3cf;border-radius:12px;padding:12px;text-align:center;background:#fff;color:#10201c;break-inside:avoid}
 .qr svg{width:100%;height:auto;display:block}
 .qr b{display:block;font-size:16px}
-.qr button{margin-top:6px}
+.qr small{display:block;color:#5b6d68}
 .gate .qr{max-width:340px;margin:0 auto}
 .gate .qr b{font-size:24px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
 .foot{font-size:13px;text-align:center;margin-top:30px}
-@media print{header,.noprint,.tabs{display:none!important}body{background:#fff}.card{border:0;padding:0}.qrs{grid-template-columns:repeat(4,1fr)}.qr button{display:none}}
+@media print{header,.noprint,.tabs{display:none!important}body{background:#fff}.card{border:0;padding:0}.qrs{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -102,34 +112,57 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
   </div>
 </section>
 
-<!-- ===== VECINO ===== -->
+<!-- ===== VECINO: alta ===== -->
 <section id="vNeighbor" class="hide">
   <div class="card">
-    <h2>Activá tu timbre</h2>
-    <p class="mute">Cuando alguien toque tu timbre desde el QR del portón, te llega una notificación y podés responder <b>"Ya bajo"</b>, <b>"Un momento"</b> o <b>"No estoy"</b>. Lo pueden activar todas las personas de la unidad.</p>
+    <h2>Activá el timbre en este celular</h2>
+    <p class="mute" style="margin:0">Cuando alguien toque tu timbre desde el QR del portón, te llega una notificación como la de cualquier app, y podés responder <b>"Ya bajo"</b> o <b>"No estoy"</b>. Cada persona de la unidad lo activa en su propio celular.</p>
   </div>
-  <div class="card">
-    <h2>Opción A · Con la app ntfy (recomendado)</h2>
+
+  <div class="card hide" id="nIos">
+    <h2>📱 En iPhone, un paso antes</h2>
     <ol>
-      <li>Instalá <b>ntfy</b> (gratis): <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy">Android</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347">iPhone</a></li>
-      <li>Abrí la app, tocá <b>+</b> y pegá este canal:<br><code id="topic"></code>
-        <div class="row"><button class="ghost" id="copyTopic">Copiar canal</button><a class="btn ghost" id="deep">Abrir en la app</a></div></li>
-      <li>En Android, dejá que ntfy ignore la optimización de batería para que el aviso llegue al toque.</li>
+      <li>Tocá el botón <b>Compartir</b> de Safari (el cuadrado con la flecha).</li>
+      <li>Elegí <b>"Agregar a pantalla de inicio"</b> y confirmá.</li>
+      <li>Abrí <b>Timbre</b> desde el ícono nuevo y tocá <b>Activar</b> ahí.</li>
     </ol>
+    <p class="mute" style="font-size:14px;margin:0">Apple solo permite notificaciones web desde la pantalla de inicio (iOS 16.4 o superior).</p>
   </div>
-  <div class="card">
-    <h2>Opción B · Sin instalar nada</h2>
-    <ol>
-      <li>Abrí <a id="webLink" target="_blank" rel="noopener">tu canal en el navegador</a> y aceptá las notificaciones.</li>
-      <li>En iPhone: primero tocá Compartir → <b>Agregar a inicio</b> y abrilo desde ahí.</li>
-    </ol>
-    <p class="mute" style="font-size:14px">Funciona, pero en algunos celulares el navegador demora los avisos. La app es más confiable.</p>
+
+  <div class="card hide" id="nUnsupported">
+    <h2>Este navegador no es compatible</h2>
+    <p class="mute" style="margin:0">Abrí este link en <b>Chrome</b> (Android) o en <b>Safari</b> (iPhone).</p>
   </div>
-  <div class="card">
-    <h2>Probalo</h2>
-    <button id="test">🔔 Mandarme un timbre de prueba</button>
-    <p class="mute" id="testMsg"></p>
-    <p class="mute" style="font-size:14px">Este link es solo para tu unidad: no lo compartas fuera de tu casa.</p>
+
+  <div class="card hide" id="nOff">
+    <button class="big" id="activate">🔔 Activar timbre</button>
+    <p class="mute" id="nMsg" style="font-size:14px">Te va a pedir permiso para mostrar notificaciones: tocá <b>Permitir</b>.</p>
+  </div>
+
+  <div class="card hide" id="nOn">
+    <p class="okc" style="font-size:20px;margin:0 0 6px">✓ Este celular está activado</p>
+    <p class="mute" id="nDevices" style="margin:0 0 10px"></p>
+    <div class="row">
+      <button id="test">🔔 Mandarme una prueba</button>
+      <button class="ghost danger" id="deactivate">Desactivar en este celular</button>
+    </div>
+    <p class="mute" id="testMsg" style="font-size:14px"></p>
+    <p class="mute" style="font-size:14px;margin-bottom:0">En Android, si el aviso tarda, revisá que Chrome tenga permitidas las notificaciones y sin restricción de batería.</p>
+  </div>
+</section>
+
+<!-- ===== VECINO: responder ===== -->
+<section id="vAnswer" class="hide">
+  <div class="card status" id="aBox">
+    <div class="bell">🔔</div>
+    <div class="answer" id="aTitle"></div>
+    <p class="mute" id="aText"></p>
+    <div class="stack3" id="aBtns">
+      <button data-r="bajo">Ya bajo</button>
+      <button data-r="espera" class="ghost">Un momento</button>
+      <button data-r="no" class="ghost danger">No estoy</button>
+    </div>
+    <p class="err" id="aErr"></p>
   </div>
 </section>
 
@@ -149,6 +182,12 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 
 <!-- ===== ADMIN: panel ===== -->
 <section id="vAdmin" class="hide">
+  <div class="card hide" id="setupCard">
+    <h2>Falta terminar la configuración de Firebase</h2>
+    <ul class="check" id="setupList"></ul>
+    <p class="mute" style="font-size:14px;margin-bottom:0">Se cargan en Apps Script → Configuración del proyecto → Propiedades de la secuencia de comandos.</p>
+  </div>
+
   <div class="tabs noprint" role="tablist">
     <button role="tab" data-tab="tConf" aria-selected="true">Configuración</button>
     <button role="tab" data-tab="tQr" aria-selected="false">QR y unidades</button>
@@ -191,7 +230,7 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
     </div>
     <div class="card">
       <h2>QR de alta por unidad</h2>
-      <p class="mute noprint">Se entrega uno a cada unidad. Si cambia el inquilino o el dueño, tocá <b>Nuevo canal</b>: el QR viejo deja de funcionar y hay que entregar el nuevo.</p>
+      <p class="mute noprint">Se entrega uno a cada unidad. <span id="actCount"></span> Si cambia el inquilino o el dueño, tocá <b>Reiniciar</b>: se desactivan sus celulares y el QR viejo deja de servir.</p>
       <div class="row noprint" style="margin-bottom:14px"><button id="print">Imprimir todo</button></div>
       <div id="unitQrs"></div>
     </div>
@@ -200,7 +239,7 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
   <div id="tLog" class="hide">
     <div class="card">
       <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Últimos timbres</h2><button class="ghost sm" id="refreshLog">Actualizar</button></div>
-      <div id="log" class="mute">—</div>
+      <div id="log" class="mute scroll">—</div>
     </div>
   </div>
 
@@ -217,31 +256,38 @@ td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
   </div>
 </section>
 
-<p class="foot mute">Timbre QR · notificaciones vía ntfy</p>
+<p class="foot mute">Timbre QR</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
-/* ===== Pegá acá la URL /exec de tu implementación de Apps Script ===== */
+/* ===== URL /exec de tu implementación de Apps Script ===== */
 const API_URL = "https://script.google.com/macros/s/AKfycbyKUvmXl3chdMw7Rym4p40gl_IlG_L_n7Z13jqrxXO7LGli1eALJam6QPNVbc2lALJX/exec";
-/* ==================================================================== */
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+/* ========================================================= */
 
 const $ = id => document.getElementById(id);
-const base = location.href.split('#')[0];
+const base = location.origin + location.pathname;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ss = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+const store = (S => ({get(k){try{return S.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?S.removeItem(k):S.setItem(k,v)}catch(e){}}}));
+const ss = store(window.sessionStorage), ls = store(window.localStorage);
 const show = (...ids) => ids.forEach(i => $(i).classList.remove('hide'));
 const hide = (...ids) => ids.forEach(i => $(i).classList.add('hide'));
 
 async function api(a, data) {
-  const r = data
-    ? await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({a}, data))})
-    : await fetch(API_URL + '?a=' + a);
+  const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({a}, data || {}))});
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || 'Error');
   return j;
 }
+async function apiGet(a, params) {
+  const r = await fetch(API_URL + '?' + new URLSearchParams(Object.assign({a}, params || {})));
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+const netMsg = e => /fetch|network|json/i.test(e.message) ? 'No hay conexión con el servidor. Probá de nuevo.' : e.message;
 function fatal(msg) { hide('loading'); $('fatalMsg').textContent = msg; show('fatal'); }
 function qrSvg(text, cell) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag(cell || 4, 2); }
 function letras(n) { return n < 1 ? '—' : n === 1 ? 'A' : 'A–' + String.fromCharCode(64 + n); }
@@ -249,18 +295,18 @@ function letras(n) { return n < 1 ? '—' : n === 1 ? 'A' : 'A–' + String.from
 /* ---------- Visitante ---------- */
 async function visitor() {
   let cfg;
-  try { cfg = await api('config'); } catch (e) { return fatal('No se pudo cargar el timbre. Probá de nuevo en un momento.'); }
+  try { cfg = await apiGet('config'); } catch (e) { return fatal('No se pudo cargar el timbre. Probá de nuevo en un momento.'); }
   hide('loading'); show('vVisit');
   document.title = 'Timbre · ' + cfg.nombre;
   $('hdrSub').textContent = cfg.nombre + ' · Portería virtual';
   $('hdrTitle').textContent = 'Tocá el timbre';
-  let sel = {t: null, p: null}, unit = null, motivo = cfg.motivos[0], es = null, timer = null;
-  if (cfg.torres.length === 1) sel.t = 0;
+  const solo = cfg.torres.length === 1;
+  let sel = {t: solo ? 0 : null, p: null}, unit = null, motivo = cfg.motivos[0], poll = null, timer = null;
 
   function drawPick() {
     const T = cfg.torres;
     let crumb = '';
-    if (sel.t !== null && T.length > 1) crumb += `<button data-c="t">${esc(T[sel.t].nombre)} ✕</button>`;
+    if (sel.t !== null && !solo) crumb += `<button data-c="t">${esc(T[sel.t].nombre)} ✕</button>`;
     if (sel.p !== null) crumb += `<button data-c="p">${esc(T[sel.t].pisos[sel.p].nombre)} ✕</button>`;
     $('crumb').innerHTML = crumb;
     $('pickGrid').classList.toggle('letters', sel.p !== null);
@@ -296,7 +342,8 @@ async function visitor() {
     [...$('motivos').children].forEach(c => c.setAttribute('aria-pressed', c === b));
   };
   $('back').onclick = () => { hide('stepWho'); show('stepPick'); };
-  $('again').onclick = () => { if (es) es.close(); clearTimeout(timer); hide('stepWait'); sel = {t: cfg.torres.length === 1 ? 0 : null, p: null}; drawPick(); show('stepPick'); };
+  const stop = () => { clearInterval(poll); clearTimeout(timer); };
+  $('again').onclick = () => { stop(); hide('stepWait'); sel = {t: solo ? 0 : null, p: null}; drawPick(); show('stepPick'); };
 
   const ans = (title, text, cls, ringing) => {
     $('stepWait').classList.toggle('ringing', !!ringing);
@@ -308,41 +355,99 @@ async function visitor() {
       const r = await api('ring', {unit: unit.id, motivo, nombre: $('nombre').value.trim()});
       hide('stepWho'); show('stepWait');
       ans('Avisando…', `Le llegó la notificación a ${r.label}. Esperá la respuesta en esta pantalla.`, '', true);
-      es = new EventSource(`${cfg.ntfy || 'https://ntfy.sh'}/${r.reply}/sse?since=all`);
-      es.onmessage = ev => {
-        let d; try { d = JSON.parse(ev.data) } catch (x) { return }
-        if (d.event !== 'message') return;
-        clearTimeout(timer); es.close();
-        if (d.message === 'bajo') ans('¡Ya bajan! 🙌', 'Esperá en el portón.', 'ok');
-        else if (d.message === 'espera') ans('Un momento ⏳', 'Te vieron, enseguida te atienden.', 'ok');
-        else ans('No están en casa', 'La unidad avisó que no está. Probá contactarlos por otro medio.', 'bad');
-      };
-      timer = setTimeout(() => { es.close(); ans('Sin respuesta', 'No contestaron todavía. Podés volver a tocar en un rato.', 'bad'); }, 180000);
+      let busy = false;
+      poll = setInterval(async () => {
+        if (busy) return; busy = true;
+        try {
+          const s = (await apiGet('state', {ring: r.ring})).state;
+          if (s === 'bajo') { stop(); ans('¡Ya bajan! 🙌', 'Esperá en el portón.', 'ok'); }
+          else if (s === 'espera') { stop(); ans('Un momento ⏳', 'Te vieron, enseguida te atienden.', 'ok'); }
+          else if (s === 'no') { stop(); ans('No están en casa', 'La unidad avisó que no está. Probá contactarlos por otro medio.', 'bad'); }
+          else if (s === 'expired') { stop(); ans('Sin respuesta', 'Podés volver a tocar.', 'bad'); }
+        } catch (e) {} finally { busy = false; }
+      }, 2500);
+      timer = setTimeout(() => { stop(); ans('Sin respuesta', 'No contestaron todavía. Podés volver a tocar en un rato.', 'bad'); }, 180000);
     } catch (e) {
-      $('ringErr').textContent = e.message && !/fetch/i.test(e.message) ? e.message : 'No se pudo tocar el timbre. Revisá tu conexión.';
+      $('ringErr').textContent = netMsg(e);
     } finally { $('ring').disabled = false; }
   };
 }
 
-/* ---------- Vecino ---------- */
-function neighbor(params) {
-  hide('loading'); show('vNeighbor');
-  const t = params.get('t') || '', n = params.get('n') || '', srv = params.get('s') || 'https://ntfy.sh';
-  if (!/^tb-[a-f0-9]{24}$/.test(t)) return fatal('Este link de alta no es válido. Pedile uno nuevo a la administración.');
+/* ---------- Vecino: alta ---------- */
+async function neighbor(u, c) {
+  ls.set('tb-u', u); ls.set('tb-c', c);   // por si el iPhone abre la app sin el link
   $('hdrSub').textContent = 'Alta de vecino';
-  $('hdrTitle').textContent = n || 'Tu unidad';
-  $('topic').textContent = t;
-  $('deep').href = `ntfy://${srv.replace(/^https?:\/\//, '')}/${t}`;
-  $('webLink').href = `${srv}/${t}`;
-  $('copyTopic').onclick = async () => { try { await navigator.clipboard.writeText(t); $('copyTopic').textContent = '¡Copiado!'; } catch (e) { $('copyTopic').textContent = 'Copialo a mano'; } };
-  $('test').onclick = async () => {
-    $('test').disabled = true;
+  let info;
+  try { info = await api('unit', {unit: u, code: c, token: ls.get('tb-token') || ''}); }
+  catch (e) { return fatal(netMsg(e)); }
+  hide('loading'); show('vNeighbor');
+  $('hdrSub').textContent = info.complejo + ' · Alta de vecino';
+  $('hdrTitle').textContent = info.label;
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+  const setDevices = n => $('nDevices').textContent = n === 1 ? 'Es el único celular activado en esta unidad.' : `Hay ${n} celulares activados en esta unidad.`;
+  const state = on => { hide('nOff', 'nOn'); show(on ? 'nOn' : 'nOff'); };
+
+  if (isIos && !standalone) { show('nIos'); return; }
+  if (!supported) { show('nUnsupported'); return; }
+  if (info.registered && Notification.permission === 'granted') { state(true); setDevices(info.devices); }
+  else state(false);
+
+  $('activate').onclick = async () => {
+    $('activate').disabled = true; $('nMsg').className = 'mute'; $('nMsg').textContent = 'Activando…';
     try {
-      const r = await fetch(srv + '/', {method: 'POST', body: JSON.stringify({topic: t, title: '🔔 Prueba · ' + n, message: 'Si ves esto, tu timbre funciona.', tags: ['bell'], priority: 5})});
-      if (!r.ok) throw 0;
-      $('testMsg').textContent = 'Enviado. Te tendría que llegar en segundos.';
-    } catch (e) { $('testMsg').textContent = 'No se pudo enviar. Probá de nuevo.'; }
+      const cfg = await apiGet('config');
+      if (!cfg.firebase || !cfg.vapid) throw new Error('El timbre todavía no está configurado. Avisale a la administración.');
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') throw new Error('Sin permiso de notificaciones no te podemos avisar. Habilitalas en la configuración del navegador y probá de nuevo.');
+      const reg = await navigator.serviceWorker.register('sw.js?api=' + encodeURIComponent(API_URL));
+      await navigator.serviceWorker.ready;
+      const {initializeApp} = await import(FB + 'firebase-app.js');
+      const {getMessaging, getToken} = await import(FB + 'firebase-messaging.js');
+      const token = await getToken(getMessaging(initializeApp(cfg.firebase)), {vapidKey: cfg.vapid, serviceWorkerRegistration: reg});
+      if (!token) throw new Error('No se pudo obtener el permiso del celular.');
+      await api('register', {unit: u, code: c, token, device: (isIos ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Navegador') + ' · ' + new Date().toLocaleDateString('es-AR')});
+      ls.set('tb-token', token);
+      const i2 = await api('unit', {unit: u, code: c, token});
+      state(true); setDevices(i2.devices);
+    } catch (e) {
+      $('nMsg').className = 'err'; $('nMsg').textContent = netMsg(e);
+    } finally { $('activate').disabled = false; }
+  };
+  $('test').onclick = async () => {
+    $('test').disabled = true; $('testMsg').textContent = 'Enviando…';
+    try { await api('test', {unit: u, code: c, token: ls.get('tb-token')}); $('testMsg').textContent = 'Enviada. Te tendría que llegar en segundos (si estás en esta pantalla, puede aparecer arriba).'; }
+    catch (e) { $('testMsg').textContent = netMsg(e); }
     setTimeout(() => $('test').disabled = false, 5000);
+  };
+  $('deactivate').onclick = async () => {
+    if ($('deactivate').textContent !== '¿Seguro? Tocá de nuevo') { $('deactivate').textContent = '¿Seguro? Tocá de nuevo'; return; }
+    try { await api('unregister', {token: ls.get('tb-token')}); } catch (e) {}
+    ls.set('tb-token', null);
+    $('deactivate').textContent = 'Desactivar en este celular';
+    state(false); $('nMsg').className = 'mute'; $('nMsg').textContent = 'Desactivado. Ya no te van a llegar los timbres en este celular.';
+  };
+}
+
+/* ---------- Vecino: responder ---------- */
+function answer(p) {
+  hide('loading'); show('vAnswer');
+  $('hdrSub').textContent = 'Están tocando el timbre';
+  $('hdrTitle').textContent = p.get('l') || 'Timbre';
+  $('aTitle').textContent = '¿Qué le decimos?';
+  $('aText').textContent = p.get('m') || '';
+  $('aBtns').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$('aBtns').children].forEach(x => x.disabled = true); $('aErr').textContent = '';
+    try {
+      await api('answer', {ring: p.get('r'), key: p.get('k'), resp: b.dataset.r});
+      hide('aBtns'); $('aBox').classList.remove('ringing');
+      $('aTitle').textContent = 'Listo ✓';
+      $('aText').textContent = {bajo: 'Le avisamos que ya bajás.', espera: 'Le avisamos que espere un momento.', no: 'Le avisamos que no estás.'}[b.dataset.r];
+    } catch (x) { $('aErr').textContent = netMsg(x); [...$('aBtns').children].forEach(y => y.disabled = false); }
   };
 }
 
@@ -368,7 +473,7 @@ async function adminEntry() {
       token = r.token; ss.set('tb-token', token);
       hide('vLogin'); show('loading');
       loadAdmin(await api('admin', {token}));
-    } catch (err) { $('loginErr').textContent = err.message; }
+    } catch (err) { $('loginErr').textContent = netMsg(err); }
     finally { $('loginBtn').disabled = false; }
   };
 }
@@ -384,6 +489,9 @@ function loadAdmin(d) {
   $('hdrTitle').textContent = d.config.nombre;
   $('cNombre').value = draft.nombre;
   $('cMot').value = draft.motivos.join(', ');
+  const s = d.setup, items = [['web', 'FIREBASE_WEB (configuración de la app web)'], ['vapid', 'VAPID_KEY (certificado push web)'], ['sa', 'FIREBASE_SA (cuenta de servicio)']];
+  $('setupList').innerHTML = items.map(([k, t]) => `<li>${s[k] ? '✅' : '❌'} ${t}</li>`).join('');
+  $('setupCard').classList.toggle('hide', s.web && s.vapid && s.sa);
   drawTowers(); drawQrs();
 }
 
@@ -439,21 +547,24 @@ $('gen').onclick = () => {
 $('save').onclick = async () => {
   draft.nombre = $('cNombre').value;
   draft.motivos = $('cMot').value.split(',').map(s => s.trim()).filter(Boolean);
-  if (draft.torres.some(t => !t.pisos.length)) { $('saveMsg').textContent = 'Cada torre necesita al menos un piso.'; return; }
+  if (!draft.torres.length || draft.torres.some(t => !t.pisos.length)) { $('saveMsg').textContent = 'Necesitás al menos una torre, y cada torre al menos un piso.'; return; }
   $('save').disabled = true; $('saveMsg').textContent = 'Guardando…';
   try { loadAdmin(await call('save', {config: draft})); $('saveMsg').textContent = '✓ Guardado. Los QR ya están actualizados.'; }
-  catch (e) { $('saveMsg').textContent = e.message; }
+  catch (e) { $('saveMsg').textContent = netMsg(e); }
   finally { $('save').disabled = false; }
 };
 
 function drawQrs() {
   $('gateQr').innerHTML = qrSvg(base, 8) + `<b>${esc(data.config.nombre)}</b><span>Escaneá para tocar el timbre 🔔</span>`;
+  const act = data.units.filter(u => u.devices > 0).length;
+  $('actCount').textContent = `${act} de ${data.units.length} unidades ya activaron el timbre.`;
   $('unitQrs').innerHTML = data.config.torres.map((t, ti) => `
     <h3>${esc(t.nombre)}</h3>
     <div class="qrs">${data.units.filter(u => u.torre === ti).map(u => {
-      const link = base + '#vecino?' + new URLSearchParams({t: u.topic, n: u.label, s: data.ntfy});
-      return `<div class="qr">${qrSvg(link, 3)}<b>${esc(u.label)}</b><span style="font-size:13px">Escaneá para activar tu timbre</span>
-        <div class="row noprint" style="justify-content:center"><button class="ghost sm" data-copy="${esc(link)}">Copiar link</button><button class="ghost sm danger" data-reset="${esc(u.id)}">Nuevo canal</button></div></div>`;
+      const link = base + '?' + new URLSearchParams({u: u.id, c: u.code});
+      return `<div class="qr">${qrSvg(link, 3)}<b>${esc(u.label)}</b><small>Escaneá para activar tu timbre</small>
+        <small class="noprint">${u.devices ? '📱 ' + u.devices + ' activado' + (u.devices > 1 ? 's' : '') : 'Sin activar'}</small>
+        <div class="row noprint" style="justify-content:center"><button class="ghost sm" data-copy="${esc(link)}">Copiar link</button><button class="ghost sm danger" data-reset="${esc(u.id)}">Reiniciar</button></div></div>`;
     }).join('')}</div>`).join('');
 }
 $('unitQrs').addEventListener('click', async e => {
@@ -462,7 +573,7 @@ $('unitQrs').addEventListener('click', async e => {
   if (b.dataset.reset) {
     if (b.textContent !== '¿Seguro?') { b.textContent = '¿Seguro?'; return; }
     b.disabled = true;
-    try { loadAdmin(await call('reset', {id: b.dataset.reset})); } catch (x) { b.textContent = x.message; }
+    try { loadAdmin(await call('reset', {id: b.dataset.reset})); } catch (x) { b.textContent = netMsg(x); }
   }
 });
 $('print').onclick = () => window.print();
@@ -478,23 +589,26 @@ async function loadLog() {
   try {
     const r = await call('log');
     $('log').innerHTML = r.log.length
-      ? `<table><thead><tr><th>Fecha</th><th>Unidad</th><th>Motivo</th><th>Nombre</th></tr></thead><tbody>${r.log.map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+      ? `<table><thead><tr><th>Fecha</th><th>Unidad</th><th>Motivo</th><th>Nombre</th><th>Respuesta</th></tr></thead><tbody>${r.log.map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
       : 'Todavía no tocaron ningún timbre.';
-  } catch (e) { $('log').textContent = e.message; }
+  } catch (e) { $('log').textContent = netMsg(e); }
 }
 $('refreshLog').onclick = loadLog;
 $('passForm').onsubmit = async e => {
   e.preventDefault();
   try { await call('pass', {old: $('po').value, pass: $('pn').value}); $('passMsg').className = 'ok'; $('passMsg').textContent = 'Contraseña actualizada.'; e.target.reset(); }
-  catch (x) { $('passMsg').className = 'err'; $('passMsg').textContent = x.message; }
+  catch (x) { $('passMsg').className = 'err'; $('passMsg').textContent = netMsg(x); }
 };
 $('logout').onclick = () => { ss.set('tb-token', null); location.hash = ''; location.reload(); };
 
 /* ---------- Router ---------- */
 const h = location.hash.slice(1);
-if (API_URL.startsWith('PEGAR')) fatal('Falta configurar API_URL en index.html con la URL de Apps Script.');
-else if (h === 'admin') adminEntry();
-else if (h.startsWith('vecino')) neighbor(new URLSearchParams(h.split('?')[1] || ''));
+const q = new URLSearchParams(location.search);
+const standaloneApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (h === 'admin') adminEntry();
+else if (h.startsWith('responder')) answer(new URLSearchParams(h.split('?')[1] || ''));
+else if (q.get('u') && q.get('c')) neighbor(q.get('u'), q.get('c'));
+else if (standaloneApp && ls.get('tb-u') && ls.get('tb-c')) neighbor(ls.get('tb-u'), ls.get('tb-c'));
 else visitor();
 window.addEventListener('hashchange', () => location.reload());
 }
